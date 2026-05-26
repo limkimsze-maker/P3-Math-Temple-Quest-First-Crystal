@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Math Temple Quest: First Crystal of Wisdom</title>
+
+<!-- Optional favicon links. Replace files if you have your own icons. -->
+<link rel="icon" href="favicon.ico" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+<!-- Optional SLS files if hosted in the same folder -->
+<script src="xapiwrapper.min.js"></script>
+<script src="index.js"></script>
+
+<style>
+  :root {
+    --bg1: #fff4c9;
+    --bg2: #ffd57a;
+    --temple: #8b5a2b;
+    --temple-dark: #5b3518;
+    --gold: #ffd447;
+    --orange: #ff9f1c;
+    --green: #2fbf71;
+    --red: #ff4d4d;
+    --blue: #3a86ff;
+    --purple: #8b5cf6;
+    --ink: #2b1b0f;
+    --card: #fffaf0;
+    --shadow: rgba(74, 43, 12, 0.22);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    width: 100%;
+    min-height: 100%;
+    font-family: "Comic Sans MS", "Comic Neue", "Trebuchet MS", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 20% 10%, #fff7d6 0 12%, transparent 13%),
+      radial-gradient(circle at 80% 20%, #ffe6a3 0 10%, transparent 11%),
+      linear-gradient(135deg, var(--bg1), var(--bg2));
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(45deg, rgba(139, 90, 43, 0.08) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(139, 90, 43, 0.08) 25%, transparent 25%);
+    background-size: 46px 46px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: min(1180px, 100%);
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .title-card {
+    background: linear-gradient(135deg, #fff8d9, #ffe19b);
+    border: 4px solid #8b5a2b;
+    border-radius: 24px;
+    padding: 12px 16px;
+    box-shadow: 0 8px 0 var(--temple-dark), 0 12px 24px var(--shadow);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 3.5vw, 2.4rem);
+    line-height: 1.05;
+  }
+
+  .subtitle {
+    margin-top: 4px;
+    font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+  }
+
+  .score-panel {
+    background: #fff;
+    border: 4px solid var(--temple);
+    border-radius: 20px;
+    padding: 10px 14px;
+    box-shadow: 0 7px 0 var(--temple-dark);
+    min-width: 160px;
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .score-big {
+    font-size: 1.65rem;
+    color: var(--purple);
+  }
+
+  .screen {
+    display: none;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  .hero {
+    background: linear-gradient(180deg, #fffaf0, #ffe8a8);
+    border: 5px solid var(--temple);
+    border-radius: 30px;
+    padding: 18px;
+    box-shadow: 0 10px 0 var(--temple-dark), 0 18px 34px var(--shadow);
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .temple-art {
+    min-height: 310px;
+    border-radius: 24px;
+    background:
+      radial-gradient(circle at 50% 20%, #fff5c4 0 13%, transparent 14%),
+      linear-gradient(180deg, #f9c74f, #f9844a);
+    border: 4px solid #6b3d17;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sun {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #fff1a8;
+    right: 35px;
+    top: 22px;
+    box-shadow: 0 0 24px #fff7c8;
+  }
+
+  .temple-base {
+    position: absolute;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    width: 76%;
+    height: 165px;
+    background: #b7793c;
+    border: 5px solid #5b3518;
+    border-radius: 18px 18px 8px 8px;
+    box-shadow: inset 0 0 0 8px rgba(255,255,255,0.12);
+  }
+
+  .roof {
+    position: absolute;
+    left: 50%;
+    bottom: 190px;
+    transform: translateX(-50%);
+    width: 84%;
+    height: 65px;
+    background: #7c3f14;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    border: 5px solid #5b3518;
+  }
+
+  .pillar {
+    position: absolute;
+    bottom: 35px;
+    width: 38px;
+    height: 138px;
+    background: repeating-linear-gradient(90deg, #f6c36b 0 10px, #d99139 11px 20px);
+    border: 4px solid #5b3518;
+    border-radius: 10px;
+  }
+
+  .pillar.p1 { left: 20%; }
+  .pillar.p2 { left: 39%; }
+  .pillar.p3 { right: 39%; }
+  .pillar.p4 { right: 20%; }
+
+  .door {
+    position: absolute;
+    left: 50%;
+    bottom: 35px;
+    transform: translateX(-50%);
+    width: 94px;
+    height: 118px;
+    background: linear-gradient(180deg, #48220c, #1d0d05);
+    border: 5px solid #ffcf56;
+    border-radius: 50px 50px 8px 8px;
+  }
+
+  .crystal {
+    position: absolute;
+    left: 50%;
+    bottom: 92px;
+    transform: translateX(-50%) rotate(45deg);
+    width: 34px;
+    height: 34px;
+    background: #83f7ff;
+    border: 3px solid #fff;
+    box-shadow: 0 0 22px #83f7ff;
+  }
+
+  .hero-copy h2 {
+    font-size: clamp(1.35rem, 3vw, 2.1rem);
+    margin: 0 0 10px;
+  }
+
+  .hero-copy p {
+    font-size: clamp(1rem, 2.5vw, 1.18rem);
+    line-height: 1.45;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  button, .link-btn {
+    border: 0;
+    border-radius: 18px;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    color: #2b1b0f;
+    background: linear-gradient(180deg, #fff28a, #ffc53d);
+    box-shadow: 0 6px 0 #a65f00;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  button:active, .link-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #a65f00;
+  }
+
+  button.secondary {
+    background: linear-gradient(180deg, #e8f7ff, #95d5ff);
+    box-shadow: 0 6px 0 #2b6f98;
+  }
+
+  button.danger {
+    background: linear-gradient(180deg, #ffd6d6, #ff8080);
+    box-shadow: 0 6px 0 #a63131;
+  }
+
+  button.success {
+    background: linear-gradient(180deg, #d7ffdf, #63d986);
+    box-shadow: 0 6px 0 #21874a;
+  }
+
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .room-card {
+    background: linear-gradient(180deg, #fffaf0, #ffe7a6);
+    border: 4px solid var(--temple);
+    border-radius: 24px;
+    padding: 13px;
+    min-height: 175px;
+    box-shadow: 0 8px 0 var(--temple-dark), 0 13px 20px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+
+  .room-card.locked {
+    filter: grayscale(0.55);
+    opacity: 0.65;
+  }
+
+  .room-icon {
+    font-size: 2.2rem;
+  }
+
+  .room-title {
+    font-weight: bold;
+    font-size: 1.08rem;
+  }
+
+  .room-topic {
+    font-size: 0.92rem;
+  }
+
+  .room-status {
+    margin-top: auto;
+    font-weight: bold;
+    color: #4b2d12;
+  }
+
+  .gem-line {
+    font-size: 1.25rem;
+    letter-spacing: 2px;
+  }
+
+  .challenge-layout {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 14px;
+  }
+
+  .room-visual, .question-card {
+    background: #fffaf0;
+    border: 4px solid var(--temple);
+    border-radius: 26px;
+    padding: 14px;
+    box-shadow: 0 8px 0 var(--temple-dark), 0 12px 22px var(--shadow);
+  }
+
+  .room-visual {
+    min-height: 410px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .visual-stage {
+    flex: 1;
+    border-radius: 22px;
+    border: 4px dashed rgba(91,53,24,0.35);
+    background: linear-gradient(180deg, #fff0ba, #f4b86f);
+    position: relative;
+    overflow: hidden;
+    min-height: 285px;
+  }
+
+  .avatar {
+    position: absolute;
+    left: 28px;
+    bottom: 35px;
+    width: 56px;
+    height: 74px;
+  }
+
+  .avatar .head {
+    width: 35px;
+    height: 35px;
+    background: #ffcf9f;
+    border: 3px solid #5b3518;
+    border-radius: 50%;
+    margin: 0 auto;
+  }
+
+  .avatar .body {
+    width: 46px;
+    height: 38px;
+    background: #3a86ff;
+    border: 3px solid #5b3518;
+    border-radius: 13px 13px 8px 8px;
+    margin: -2px auto 0;
+  }
+
+  .temple-object {
+    position: absolute;
+    right: 30px;
+    bottom: 34px;
+    width: 120px;
+    height: 145px;
+    background: #7c3f14;
+    border: 5px solid #5b3518;
+    border-radius: 60px 60px 10px 10px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 3rem;
+  }
+
+  .torches {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .torch {
+    width: 24px;
+    height: 48px;
+    background: #6b3d17;
+    border: 3px solid #3a1d0a;
+    border-radius: 8px;
+    position: relative;
+  }
+
+  .torch.lit::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -25px;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 32px;
+    background: radial-gradient(circle, #fff27a 0 25%, #ff9f1c 45%, #ff3d00 72%);
+    border-radius: 50% 50% 45% 45%;
+    box-shadow: 0 0 16px #ff9f1c;
+  }
+
+  .question-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: #5b3518;
+    margin-bottom: 8px;
+  }
+
+  .question-text {
+    font-size: clamp(1.15rem, 3vw, 1.55rem);
+    font-weight: bold;
+    line-height: 1.35;
+    background: #fff3bf;
+    border: 3px solid #c08424;
+    border-radius: 20px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .options {
+    display: grid;
+    gap: 10px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+    background: linear-gradient(180deg, #ffffff, #dff2ff);
+    box-shadow: 0 5px 0 #4b83a8;
+    border: 3px solid #2b6f98;
+  }
+
+  .option-btn.correct {
+    background: linear-gradient(180deg, #d7ffdf, #63d986);
+    border-color: #21874a;
+  }
+
+  .option-btn.wrong {
+    background: linear-gradient(180deg, #ffd6d6, #ff8080);
+    border-color: #a63131;
+  }
+
+  .feedback {
+    min-height: 54px;
+    margin-top: 12px;
+    padding: 11px;
+    border-radius: 18px;
+    border: 3px solid #c08424;
+    background: #fff9df;
+    font-weight: bold;
+    font-size: 1rem;
+  }
+
+  .progress-mini {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    background: #fff;
+    border: 3px solid #8b5a2b;
+    border-radius: 999px;
+    padding: 7px 10px;
+    font-weight: bold;
+  }
+
+  .bar-graph {
+    height: 210px;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 18px;
+    padding: 12px;
+    border-left: 4px solid #5b3518;
+    border-bottom: 4px solid #5b3518;
+    background:
+      linear-gradient(to top, rgba(91,53,24,0.14) 1px, transparent 1px);
+    background-size: 100% 34px;
+    margin: 10px 0;
+  }
+
+  .bar-wrap {
+    text-align: center;
+    font-weight: bold;
+    font-size: 0.88rem;
+  }
+
+  .bar {
+    width: 44px;
+    border: 3px solid #24517a;
+    background: linear-gradient(180deg, #8ecaff, #3a86ff);
+    border-radius: 10px 10px 0 0;
+    margin: 0 auto 5px;
+  }
+
+  .final-card {
+    text-align: center;
+    background: linear-gradient(180deg, #fffaf0, #ffe5a1);
+    border: 5px solid var(--temple);
+    border-radius: 30px;
+    padding: 22px;
+    box-shadow: 0 10px 0 var(--temple-dark), 0 18px 34px var(--shadow);
+  }
+
+  .big-gems {
+    font-size: clamp(2rem, 8vw, 4rem);
+    letter-spacing: 7px;
+    margin: 12px 0;
+  }
+
+  .rank {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: bold;
+    color: var(--purple);
+    margin: 12px 0;
+  }
+
+  .credit {
+    text-align: center;
+    margin: 16px auto 4px;
+    font-weight: bold;
+    color: #5b3518;
+    font-size: 0.92rem;
+  }
+
+  .hidden-xapi {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .confetti {
+    position: fixed;
+    top: -12px;
+    width: 12px;
+    height: 18px;
+    border-radius: 4px;
+    animation: fall 1.8s linear forwards;
+    z-index: 50;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(110vh) rotate(720deg);
+      opacity: 0.4;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .topbar,
+    .hero-grid,
+    .challenge-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .map-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .room-visual {
+      min-height: 300px;
+    }
+
+    .visual-stage {
+      min-height: 210px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .app {
+      padding: 9px;
+    }
+
+    .map-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .room-card {
+      min-height: auto;
+    }
+
+    button, .link-btn {
+      width: 100%;
+      font-size: 0.98rem;
+    }
+
+    .score-panel {
+      width: 100%;
+    }
+
+    .temple-art {
+      min-height: 245px;
+    }
+
+    .bar-graph {
+      gap: 8px;
+    }
+
+    .bar {
+      width: 34px;
+    }
+  }
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="title-card">
+      <h1>🏛️ Math Temple Quest</h1>
+      <div class="subtitle">Singapore Primary 3 Revision — Up to Bar Graph</div>
+    </div>
+
+    <div class="score-panel">
+      Score
+      <div class="score-big"><span id="scoreNow">0</span>/24</div>
+      <div id="gemMini">◇ ◇ ◇ ◇ ◇ ◇ ◇ ◇</div>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <section id="startScreen" class="screen active">
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="temple-art" aria-label="Temple artwork">
+          <div class="sun"></div>
+          <div class="roof"></div>
+          <div class="temple-base">
+            <div class="pillar p1"></div>
+            <div class="pillar p2"></div>
+            <div class="pillar p3"></div>
+            <div class="pillar p4"></div>
+            <div class="door">
+              <div class="crystal"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <h2>Recover the Crystal of Wisdom!</h2>
+          <p>
+            Enter 8 temple chambers. Solve Primary 3 Math questions, collect gems,
+            unlock doors, and complete the quest up to <b>Bar Graph</b>.
+          </p>
+          <p>
+            Topics: Numbers to 10 000, Addition, Subtraction, Money, Multiplication,
+            Division, Word Problems and Bar Graphs.
+          </p>
+          <div class="btn-row">
+            <button onclick="startQuest()">Start Quest</button>
+            <button class="secondary" onclick="showMap()">View Chambers</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP SCREEN -->
+  <section id="mapScreen" class="screen">
+    <div class="hero">
+      <div class="progress-mini">
+        <div class="pill">Quest Map</div>
+        <div class="pill">Complete each chamber to unlock the next one.</div>
+      </div>
+      <div id="mapGrid" class="map-grid"></div>
+      <div class="btn-row">
+        <button class="secondary" onclick="showStart()">Back to Cover</button>
+        <button class="danger" onclick="resetQuest()">New Session — Clear</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHALLENGE SCREEN -->
+  <section id="challengeScreen" class="screen">
+    <div class="challenge-layout">
+      <div class="room-visual">
+        <div>
+          <div class="progress-mini">
+            <div class="pill" id="roomNamePill">Room</div>
+            <div class="pill" id="questionPill">Question 1 of 3</div>
+          </div>
+          <div class="gem-line" id="roomGems">◇ ◇ ◇</div>
+        </div>
+
+        <div class="visual-stage">
+          <div class="avatar">
+            <div class="head"></div>
+            <div class="body"></div>
+          </div>
+          <div id="templeObject" class="temple-object">🔒</div>
+        </div>
+
+        <div class="torches" id="torches"></div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title" id="topicLabel">Topic</div>
+        <div id="extraVisual"></div>
+        <div class="question-text" id="questionText">Question appears here.</div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback">Choose the correct answer to unlock the temple power.</div>
+        <div class="btn-row">
+          <button id="nextBtn" class="success" onclick="nextQuestion()" disabled>Next</button>
+          <button class="secondary" onclick="showMap()">Back to Map</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL SCREEN -->
+  <section id="finalScreen" class="screen">
+    <div class="final-card">
+      <h2>🎉 Quest Completed!</h2>
+      <p>You have completed <b>Math Temple Quest</b> up to <b>Bar Graph</b>.</p>
+      <div class="big-gems" id="finalGems">💎💎💎💎💎💎💎💎</div>
+      <div class="rank" id="rankText">Temple Rank</div>
+      <p id="finalFeedback">Well done!</p>
+      <h3>Final Score: <span id="finalScore">0</span>/24</h3>
+
+      <div class="btn-row" style="justify-content:center;">
+        <button class="success" onclick="finishAndSend()">Finish and Send Score to SLS</button>
+        <button class="secondary" onclick="showMap()">Back to Quest Map</button>
+        <a class="link-btn" href="https://limkimsze-maker.github.io/">Back to Main Menu</a>
+        <button class="danger" onclick="resetQuest()">New Session — Clear</button>
+      </div>
+
+      <p style="font-weight:bold; margin-top:14px;">
+        After pressing “Finish and Send Score to SLS”, remember to click “Submit” in SLS.
+      </p>
+    </div>
+  </section>
+
+  <div class="credit">Designed by Lim Kim Sze © 2026</div>
+
+  <!-- Hidden xAPI-style fields kept for compatibility -->
+  <div class="hidden-xapi" aria-hidden="true">
+    <input id="score-input" />
+    <textarea id="feedback-input"></textarea>
+    <button id="sendScoreBtn">Send</button>
+    <pre id="result"></pre>
+    <pre id="getState"></pre>
+    <pre id="questionId"></pre>
+    <pre id="userId"></pre>
+    <pre id="cookieId"></pre>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Always-Clear on Load Build Contract
+   Clears old state for this activity before any hydration.
+========================================================= */
+const ACTIVITY_ID = "https://limkimsze-maker.github.io/Math_Temple_Quest_P3_Bar_Graph/";
+window.ACTIVITY_ID = ACTIVITY_ID;
+
+(function alwaysClearOnLoad() {
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (
+        key === ACTIVITY_ID ||
+        key.startsWith(ACTIVITY_ID + "::") ||
+        key === "sls_scope::" + ACTIVITY_ID ||
+        key === "UFCO-firstSubmit::" + ACTIVITY_ID ||
+        key.startsWith("sls_unlike_payload::" + ACTIVITY_ID)
+      ) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+
+    const sessionKeys = [
+      "questStarted",
+      "questCompleted",
+      "scoreLocked",
+      "slsSent"
+    ];
+    sessionKeys.forEach(k => sessionStorage.removeItem(k));
+
+    if ("BroadcastChannel" in window) {
+      const bc = new BroadcastChannel("xapi-state");
+      bc.postMessage({ type: "clear", activityId: ACTIVITY_ID, ts: Date.now() });
+      bc.close();
+    }
+  } catch (e) {
+    console.log("Always-clear skipped:", e);
+  }
+})();
+
+/* =========================================================
+   Question Bank: Singapore P3, Up to Bar Graph
+========================================================= */
+const chambers = [
+  {
+    title: "Number Gate",
+    topic: "Numbers to 10 000",
+    icon: "🔢",
+    object: "🚪",
+    questions: [
+      {
+        q: "What is the value of the digit 7 in 6 742?",
+        options: ["7", "70", "700", "7000"],
+        answer: "700"
+      },
+      {
+        q: "Which number is the greatest?",
+        options: ["4 508", "4 580", "4 085", "4 805"],
+        answer: "4 805"
+      },
+      {
+        q: "Arrange mentally: Which number comes just after 7 999?",
+        options: ["7 990", "8 000", "8 009", "7 900"],
+        answer: "8 000"
+      }
+    ]
+  },
+  {
+    title: "Addition Hall",
+    topic: "Addition within 10 000",
+    icon: "➕",
+    object: "🧱",
+    questions: [
+      {
+        q: "3 475 + 2 318 = ?",
+        options: ["5 793", "5 683", "5 893", "6 793"],
+        answer: "5 793"
+      },
+      {
+        q: "A temple has 2 645 gold tiles and 1 789 blue tiles. How many tiles are there altogether?",
+        options: ["4 334", "4 424", "3 434", "4 344"],
+        answer: "4 434",
+        correction: "2 645 + 1 789 = 4 434"
+      },
+      {
+        q: "Find the sum of 4 096 and 3 807.",
+        options: ["7 803", "7 903", "8 903", "7 993"],
+        answer: "7 903"
+      }
+    ]
+  },
+  {
+    title: "Subtraction Tunnel",
+    topic: "Subtraction within 10 000",
+    icon: "➖",
+    object: "🪨",
+    questions: [
+      {
+        q: "8 000 − 3 456 = ?",
+        options: ["4 544", "4 654", "5 544", "3 544"],
+        answer: "4 544"
+      },
+      {
+        q: "There were 7 250 crystals. 2 875 were used to repair the temple. How many were left?",
+        options: ["4 375", "4 475", "5 375", "3 475"],
+        answer: "4 375"
+      },
+      {
+        q: "9 003 − 4 728 = ?",
+        options: ["4 275", "4 375", "5 275", "4 285"],
+        answer: "4 275"
+      }
+    ]
+  },
+  {
+    title: "Coin Vault",
+    topic: "Money",
+    icon: "🪙",
+    object: "💰",
+    questions: [
+      {
+        q: "$6.75 + $3.40 = ?",
+        options: ["$9.15", "$10.15", "$10.05", "$9.05"],
+        answer: "$10.15"
+      },
+      {
+        q: "A scroll costs $12.80. A gem costs $7.65. How much more does the scroll cost?",
+        options: ["$5.15", "$5.25", "$4.15", "$4.25"],
+        answer: "$5.15"
+      },
+      {
+        q: "Mei has $20. She buys a torch for $8.90. How much does she have left?",
+        options: ["$11.10", "$12.10", "$11.90", "$10.10"],
+        answer: "$11.10"
+      }
+    ]
+  },
+  {
+    title: "Times Table Hall",
+    topic: "Multiplication",
+    icon: "✖️",
+    object: "🔥",
+    questions: [
+      {
+        q: "7 × 8 = ?",
+        options: ["54", "56", "64", "58"],
+        answer: "56"
+      },
+      {
+        q: "There are 9 rows of lamps. Each row has 6 lamps. How many lamps are there?",
+        options: ["45", "54", "56", "63"],
+        answer: "54"
+      },
+      {
+        q: "8 × 9 = ?",
+        options: ["63", "72", "81", "79"],
+        answer: "72"
+      }
+    ]
+  },
+  {
+    title: "Division Bridge",
+    topic: "Division",
+    icon: "➗",
+    object: "🌉",
+    questions: [
+      {
+        q: "64 ÷ 8 = ?",
+        options: ["6", "7", "8", "9"],
+        answer: "8"
+      },
+      {
+        q: "The explorer shares 42 gems equally among 7 bags. How many gems are in each bag?",
+        options: ["5", "6", "7", "8"],
+        answer: "6"
+      },
+      {
+        q: "72 ÷ 9 = ?",
+        options: ["7", "8", "9", "6"],
+        answer: "8"
+      }
+    ]
+  },
+  {
+    title: "Word Problem Cave",
+    topic: "More Word Problems",
+    icon: "🕯️",
+    object: "🦇",
+    questions: [
+      {
+        q: "A temple guard has 6 boxes. Each box has 8 keys. How many keys does he have altogether?",
+        options: ["14", "42", "48", "56"],
+        answer: "48"
+      },
+      {
+        q: "A rope is 72 m long. It is cut equally into 8 pieces. What is the length of each piece?",
+        options: ["8 m", "9 m", "10 m", "64 m"],
+        answer: "9 m"
+      },
+      {
+        q: "Ravi collected 245 shells. Siti collected 138 more shells than Ravi. How many shells did Siti collect?",
+        options: ["107", "373", "383", "393"],
+        answer: "383"
+      }
+    ]
+  },
+  {
+    title: "Bar Graph Chamber",
+    topic: "Bar Graphs",
+    icon: "📊",
+    object: "💎",
+    barData: [
+      { label: "Red", value: 8 },
+      { label: "Blue", value: 12 },
+      { label: "Green", value: 6 },
+      { label: "Gold", value: 10 }
+    ],
+    questions: [
+      {
+        q: "The bar graph shows crystals collected. How many Blue crystals were collected?",
+        options: ["8", "10", "12", "6"],
+        answer: "12",
+        graph: true
+      },
+      {
+        q: "How many more Blue crystals than Green crystals were collected?",
+        options: ["4", "5", "6", "8"],
+        answer: "6",
+        graph: true
+      },
+      {
+        q: "How many Red and Gold crystals were collected altogether?",
+        options: ["16", "18", "20", "22"],
+        answer: "18",
+        graph: true
+      }
+    ]
+  }
+];
+
+let currentRoom = 0;
+let currentQuestion = 0;
+let score = 0;
+let firstTry = true;
+let unlocked = 0;
+let completedRooms = Array(chambers.length).fill(false);
+let answeredThisQuestion = false;
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  updateScoreDisplay();
+}
+
+function showStart() {
+  showScreen("startScreen");
+}
+
+function showMap() {
+  renderMap();
+  showScreen("mapScreen");
+}
+
+function startQuest() {
+  currentRoom = unlocked;
+  currentQuestion = 0;
+  loadQuestion();
+  showScreen("challengeScreen");
+}
+
+function resetQuest() {
+  score = 0;
+  currentRoom = 0;
+  currentQuestion = 0;
+  unlocked = 0;
+  completedRooms = Array(chambers.length).fill(false);
+  answeredThisQuestion = false;
+  firstTry = true;
+  updateScoreDisplay();
+  showStart();
+}
+
+function renderMap() {
+  const grid = $("mapGrid");
+  grid.innerHTML = "";
+
+  chambers.forEach((room, index) => {
+    const locked = index > unlocked;
+    const complete = completedRooms[index];
+
+    const card = document.createElement("div");
+    card.className = "room-card" + (locked ? " locked" : "");
+    card.innerHTML = `
+      <div class="room-icon">${room.icon}</div>
+      <div class="room-title">${index + 1}. ${room.title}</div>
+      <div class="room-topic">${room.topic}</div>
+      <div class="room-status">
+        ${complete ? "✅ Gem collected" : locked ? "🔒 Locked" : "🟡 Ready"}
+      </div>
+      <button ${locked ? "disabled" : ""} onclick="enterRoom(${index})">
+        ${complete ? "Review Chamber" : locked ? "Locked" : "Enter Chamber"}
+      </button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function enterRoom(index) {
+  if (index > unlocked) return;
+  currentRoom = index;
+  currentQuestion = 0;
+  loadQuestion();
+  showScreen("challengeScreen");
+}
+
+function loadQuestion() {
+  const room = chambers[currentRoom];
+  const q = room.questions[currentQuestion];
+
+  firstTry = true;
+  answeredThisQuestion = false;
+
+  $("roomNamePill").textContent = `${currentRoom + 1}. ${room.title}`;
+  $("questionPill").textContent = `Question ${currentQuestion + 1} of 3`;
+  $("topicLabel").textContent = room.topic;
+  $("questionText").textContent = q.q;
+  $("feedback").textContent = "Choose the correct answer to unlock the temple power.";
+  $("nextBtn").disabled = true;
+  $("templeObject").textContent = room.object;
+
+  renderRoomGems();
+  renderTorches();
+  renderExtraVisual(q);
+
+  const options = $("options");
+  options.innerHTML = "";
+  q.options.forEach(option => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.textContent = option;
+    btn.onclick = () => chooseAnswer(btn, option, q.answer);
+    options.appendChild(btn);
+  });
+}
+
+function renderRoomGems() {
+  let html = "";
+  for (let i = 0; i < 3; i++) {
+    html += i < currentQuestion ? "💎 " : "◇ ";
+  }
+  $("roomGems").textContent = html.trim();
+}
+
+function renderTorches() {
+  const torches = $("torches");
+  torches.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const t = document.createElement("div");
+    t.className = "torch" + (i < currentQuestion ? " lit" : "");
+    torches.appendChild(t);
+  }
+}
+
+function renderExtraVisual(q) {
+  const holder = $("extraVisual");
+  holder.innerHTML = "";
+
+  if (q.graph) {
+    const data = chambers[currentRoom].barData;
+    const max = Math.max(...data.map(d => d.value));
+    const graph = document.createElement("div");
+    graph.className = "bar-graph";
+
+    data.forEach(d => {
+      const wrap = document.createElement("div");
+      wrap.className = "bar-wrap";
+
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = `${(d.value / max) * 160}px`;
+
+      const value = document.createElement("div");
+      value.textContent = d.value;
+
+      const label = document.createElement("div");
+      label.textContent = d.label;
+
+      wrap.appendChild(bar);
+      wrap.appendChild(value);
+      wrap.appendChild(label);
+      graph.appendChild(wrap);
+    });
+
+    holder.appendChild(graph);
+  }
+}
+
+function chooseAnswer(btn, selected, answer) {
+  if (answeredThisQuestion && selected === answer) return;
+
+  const buttons = document.querySelectorAll(".option-btn");
+
+  if (selected === answer) {
+    answeredThisQuestion = true;
+    btn.classList.add("correct");
+
+    buttons.forEach(b => b.disabled = true);
+
+    if (firstTry && !completedRooms[currentRoom]) {
+      score++;
+    }
+
+    playCorrect();
+    $("feedback").textContent = "Correct! The temple power is restored.";
+    $("nextBtn").disabled = false;
+    lightCurrentTorch();
+    burstConfetti(18);
+    updateScoreDisplay();
+  } else {
+    firstTry = false;
+    btn.classList.add("wrong");
+    playWrong();
+    $("feedback").textContent = "Not yet. Think carefully and try again.";
+  }
+}
+
+function lightCurrentTorch() {
+  const torches = document.querySelectorAll(".torch");
+  if (torches[currentQuestion]) {
+    torches[currentQuestion].classList.add("lit");
+  }
+}
+
+function nextQuestion() {
+  const room = chambers[currentRoom];
+
+  if (currentQuestion < room.questions.length - 1) {
+    currentQuestion++;
+    loadQuestion();
+    return;
+  }
+
+  completedRooms[currentRoom] = true;
+  if (unlocked < chambers.length - 1) {
+    unlocked = Math.max(unlocked, currentRoom + 1);
+    showMap();
+  } else {
+    showFinal();
+  }
+}
+
+function showFinal() {
+  updateScoreDisplay();
+  $("finalScore").textContent = score;
+
+  let rank = "";
+  let feedback = "";
+
+  if (score >= 21) {
+    rank = "Grand Temple Master";
+    feedback = "Excellent! You solved the quest with strong accuracy.";
+  } else if (score >= 16) {
+    rank = "Crystal Guardian";
+    feedback = "Great work! You are showing good Primary 3 Math understanding.";
+  } else if (score >= 10) {
+    rank = "Brave Explorer";
+    feedback = "Good effort. Review the topics where you made mistakes and try again.";
+  } else {
+    rank = "Temple Trainee";
+    feedback = "Keep practising. Focus on one chamber at a time and build confidence.";
+  }
+
+  $("rankText").textContent = rank;
+  $("finalFeedback").textContent = feedback;
+  burstConfetti(70);
+  playWin();
+  showScreen("finalScreen");
+}
+
+function updateScoreDisplay() {
+  $("scoreNow").textContent = score;
+  const gems = completedRooms.map(done => done ? "💎" : "◇").join(" ");
+  $("gemMini").textContent = gems;
+}
+
+function finishAndSend() {
+  const finalText = `Math Temple Quest completed. Score: ${score}/24. ${$("finalFeedback").textContent}`;
+  $("score-input").value = score;
+  $("feedback-input").value = finalText;
+
+  const state = {
+    activityId: ACTIVITY_ID,
+    score: score,
+    maxScore: 24,
+    feedback: finalText,
+    completedRooms,
+    completed: true,
+    timestamp: Date.now()
+  };
+
+  try {
+    if (typeof storeState === "function") {
+      storeState(state);
+    }
+  } catch (e) {
+    console.log("storeState unavailable:", e);
+  }
+
+  try {
+    if (typeof sendState === "function") {
+      sendState(state);
+    }
+  } catch (e) {
+    console.log("sendState unavailable:", e);
+  }
+
+  try {
+    const btn = $("sendScoreBtn");
+    if (btn) btn.click();
+  } catch (e) {
+    console.log("Fallback button send unavailable:", e);
+  }
+
+  $("finalFeedback").textContent =
+    "Score has been prepared for SLS. Please click Submit in SLS to complete your submission.";
+}
+
+/* =========================================================
+   Simple Web Audio sound effects
+   No copyrighted audio files needed.
+========================================================= */
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return audioCtx;
+}
+
+function beep(freq, duration, type = "sine", gainValue = 0.08) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = gainValue;
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {
+    // Sound safely skipped.
+  }
+}
+
+function playCorrect() {
+  beep(660, 0.08);
+  setTimeout(() => beep(880, 0.1), 90);
+}
+
+function playWrong() {
+  beep(180, 0.12, "sawtooth", 0.05);
+  setTimeout(() => beep(140, 0.14, "sawtooth", 0.05), 120);
+}
+
+function playWin() {
+  const notes = [523, 659, 784, 1046];
+  notes.forEach((n, i) => setTimeout(() => beep(n, 0.12), i * 120));
+}
+
+function burstConfetti(count) {
+  const colors = ["#ff4d4d", "#ffd447", "#2fbf71", "#3a86ff", "#8b5cf6", "#ff9f1c"];
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti";
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 0.25 + "s";
+    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 2200);
+  }
+}
+
+/* Initial render */
+updateScoreDisplay();
+renderMap();
+</script>
+</body>
+</html>
